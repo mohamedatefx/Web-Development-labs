@@ -1,0 +1,67 @@
+.comments {
+  max-width: 700px;
+  margin: 30px auto;
+  font-family: Arial, sans-serif;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.input-row input {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid black;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.post-btn {
+  background: #3b78d0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 0 24px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: #3b78d0;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.bubble {
+  background: #eeeeee;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.bubble p {
+  margin: 4px 0 8px;
+}
+
+.like-btn {
+  background: white;
+  color: #c0392b;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
