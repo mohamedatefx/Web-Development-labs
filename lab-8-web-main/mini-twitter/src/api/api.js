@@ -1,79 +1,54 @@
-// Lab 8: use your own Express server
-const SERVER_URL = "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-// Lab 7: to use your Postman mock instead, comment the line above
-// and uncomment this one (paste YOUR mock URL):
-// const SERVER_URL = "https://xxxx.mock.pstmn.io";
+const request = async (path, options = {}) => {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers,
+    },
+  });
 
-// Get all posts
-export const getAllPosts = async () => {
-  try {
-    const response = await fetch(`${SERVER_URL}/posts`);
-
-    if (!response.ok) {
-      throw new Error("Could not get posts");
+  if (!response.ok) {
+    let message = `Request failed (${response.status}).`;
+    try {
+      const data = await response.json();
+      message = data.message || message;
+    } catch {
+      // Keep the HTTP status message when the server did not return JSON.
     }
-
-    return await response.json();
-  } catch (error) {
-    console.error(error);
-    return [];
+    throw new Error(message);
   }
+
+  if (response.status === 204) return null;
+  return response.json();
 };
 
-// Get one post and its comments
+export const getAllPosts = () => request('/posts');
+
 export const getPostDetails = async (postId) => {
-  try {
-    const postResponse = await fetch(`${SERVER_URL}/posts/${postId}`);
-    if (!postResponse.ok) {
-      throw new Error("Could not get the post");
-    }
-
-    const commentsResponse = await fetch(`${SERVER_URL}/posts/${postId}/comments`);
-    if (!commentsResponse.ok) {
-      throw new Error("Could not get the comments");
-    }
-
-    const post = await postResponse.json();
-    const comments = await commentsResponse.json();
-
-    return { post: post, comments: comments };
-  } catch (error) {
-    console.error(error);
-    return { post: null, comments: [] };
-  }
+  const post = await request(`/posts/${encodeURIComponent(postId)}`);
+  return { post, comments: post.comments || [] };
 };
 
-// Create a new post, newPostData looks like { name: "...", content: "..." }
-export const createNewPost = async (newPostData) => {
-  try {
-    const response = await fetch(`${SERVER_URL}/posts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newPostData),
-    });
+export const createNewPost = (newPostData) => request('/posts', {
+  method: 'POST',
+  body: JSON.stringify(newPostData),
+});
 
-    if (!response.ok) {
-      throw new Error("Could not create the post");
-    }
-  } catch (error) {
-    console.error(error);
+export const createNewComment = (postId, newCommentData) => request(
+  `/posts/${encodeURIComponent(postId)}/comments`,
+  {
+    method: 'POST',
+    body: JSON.stringify(newCommentData),
   }
-};
+);
 
-// Create a new comment, newCommentData looks like { comment: "..." }
-export const createNewComment = async (postId, newCommentData) => {
-  try {
-    const response = await fetch(`${SERVER_URL}/posts/${postId}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newCommentData),
-    });
+export const updatePost = (postId, postData) => request(`/posts/${encodeURIComponent(postId)}`, {
+  method: 'PUT',
+  body: JSON.stringify(postData),
+});
 
-    if (!response.ok) {
-      throw new Error("Could not create the comment");
-    }
-  } catch (error) {
-    console.error(error);
-  }
-};
+export const deletePost = (postId) => request(`/posts/${encodeURIComponent(postId)}`, {
+  method: 'DELETE',
+});

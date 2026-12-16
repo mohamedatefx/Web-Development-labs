@@ -1,94 +1,137 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import PostList from './components/PostList';
 import NewPostForm from './components/NewPostForm';
 import SinglePostView from './components/SinglePostView';
 import NewCommentForm from './components/NewCommentForm';
-import { getAllPosts, getPostDetails, createNewPost, createNewComment } from './api/api';
+import {
+  getAllPosts,
+  getPostDetails,
+  createNewPost,
+  createNewComment,
+} from './api/api';
 
 const App = () => {
-  const [view, setView] = useState('LIST_VIEW'); // 'LIST_VIEW' or 'DETAIL_VIEW'
+  const [view, setView] = useState('LIST_VIEW');
   const [posts, setPosts] = useState([]);
   const [selectedPostId, setSelectedPostId] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
   const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingPost, setLoadingPost] = useState(false);
+  const [error, setError] = useState('');
 
-  // Load initial posts
   useEffect(() => {
     const loadPosts = async () => {
       try {
-        const data = await getAllPosts();
-        setPosts(data);
+        setError('');
+        setPosts(await getAllPosts());
       } catch (err) {
-        console.error("Failed to load posts", err);
+        setError(err.message || 'Could not load posts.');
+      } finally {
+        setLoading(false);
       }
     };
+
     loadPosts();
   }, []);
 
-  // Handler to select a post and switch to detail view
   const handleSelectPost = async (postId) => {
     try {
+      setError('');
+      setLoadingPost(true);
       setSelectedPostId(postId);
+      setView('DETAIL_VIEW');
       const { post, comments } = await getPostDetails(postId);
       setSelectedPost(post);
       setComments(comments);
-      setView('DETAIL_VIEW');
     } catch (err) {
-      console.error("Failed to load post details", err);
+      setError(err.message || 'Could not load post details.');
+    } finally {
+      setLoadingPost(false);
     }
   };
 
-  // Handler to go back to the list view
   const handleBackToList = () => {
     setView('LIST_VIEW');
     setSelectedPostId(null);
     setSelectedPost(null);
     setComments([]);
+    setError('');
   };
 
-  // Handler to create a new post
   const handleCreatePost = async (newPostData) => {
     try {
-      await createNewPost(newPostData);
-      // After creating, re-fetch all posts to update the list
-      const data = await getAllPosts();
-      setPosts(data);
+      setError('');
+      const createdPost = await createNewPost(newPostData);
+      setPosts((currentPosts) => [createdPost, ...currentPosts]);
     } catch (err) {
-      console.error("Failed to create post", err);
+      setError(err.message || 'Could not create the post.');
+      throw err;
     }
   };
 
-  // Handler to create a new comment
   const handleCreateComment = async (newCommentData) => {
     if (!selectedPostId) return;
+
     try {
-      await createNewComment(selectedPostId, newCommentData);
-      // After creating, re-fetch post details to update comments
-      const { comments } = await getPostDetails(selectedPostId);
-      setComments(comments);
+      setError('');
+      const createdComment = await createNewComment(selectedPostId, newCommentData);
+      setComments((currentComments) => [...currentComments, createdComment]);
     } catch (err) {
-      console.error("Failed to create comment", err);
+      setError(err.message || 'Could not create the comment.');
+      throw err;
     }
   };
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
-      <h1>Mini-Twitter</h1>
+    <main className="app-shell">
+      <header className="app-header">
+        <div className="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <h1>Mini-Twitter</h1>
+          <p>Share what’s happening.</p>
+        </div>
+        <span className="database-status"><span /> MongoDB-backed storage</span>
+      </header>
+
+      {error && (
+        <div className="error-message" role="alert">
+          <strong>Something went wrong:</strong> {error}
+        </div>
+      )}
+
       {view === 'LIST_VIEW' ? (
         <>
           <NewPostForm onCreatePost={handleCreatePost} />
-          <PostList posts={posts} onSelectPost={handleSelectPost} />
+          <section className="posts-section">
+            <div className="section-heading">
+              <h2>Latest posts</h2>
+              <span>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
+            </div>
+            {loading ? (
+              <p className="muted-message">Loading posts…</p>
+            ) : (
+              <PostList posts={posts} onSelectPost={handleSelectPost} />
+            )}
+          </section>
         </>
       ) : (
-        <>
-          <button onClick={handleBackToList} style={{ marginBottom: '20px' }}>
-            &larr; Back to Posts
+        <section className="detail-section">
+          <button className="back-button" onClick={handleBackToList} type="button">
+            ← Back to posts
           </button>
-          <SinglePostView post={selectedPost} comments={comments} />
-          <NewCommentForm onCreateComment={handleCreateComment} />
-        </>
+          {loadingPost ? (
+            <p className="muted-message">Loading post…</p>
+          ) : (
+            <>
+              <SinglePostView post={selectedPost} comments={comments} />
+              {selectedPost && <NewCommentForm onCreateComment={handleCreateComment} />}
+            </>
+          )}
+        </section>
       )}
-    </div>
+      <footer className="app-footer">Mini-Twitter · Posts and comments are saved in MongoDB.</footer>
+    </main>
   );
 };
 

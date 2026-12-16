@@ -2,26 +2,38 @@ import React, { useState } from 'react';
 
 const NewCommentForm = ({ onCreateComment }) => {
   const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onCreateComment({ comment });
-    setComment('');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      await onCreateComment({ comment });
+      setComment('');
+    } catch {
+      // The parent displays the API error. Keep the comment for retry.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ marginTop: '20px' }}>
-      <h4>Add a Comment</h4>
-      <div style={{ marginBottom: '10px' }}>
-        <textarea
-          placeholder="Your comment"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px', minHeight: '60px' }}
-        />
+    <form className="composer-card comment-composer" onSubmit={handleSubmit}>
+      <h3>Add a comment</h3>
+      <textarea
+        placeholder="Write a comment…"
+        value={comment}
+        onChange={(event) => setComment(event.target.value)}
+        maxLength={1000}
+        required
+        rows={3}
+      />
+      <div className="form-actions">
+        <span className="muted-message">Be respectful and kind.</span>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Adding…' : 'Add comment'}
+        </button>
       </div>
-      <button type="submit">Add Comment</button>
     </form>
   );
 };

@@ -2,18 +2,21 @@ import React from 'react';
 
 const CommentList = ({ comments }) => {
   return (
-    <div>
-      <h4>Comments</h4>
+    <section className="comments-section">
+      <h3>Comments <span>{comments?.length || 0}</span></h3>
       {comments && comments.length > 0 ? (
-        comments.map((comment, index) => (
-          <div key={index} style={{ borderTop: '1px solid #eee', padding: '8px 0' }}>
-            <p>{comment.comment}</p>
-          </div>
-        ))
+        <div className="comment-list">
+          {comments.map((item) => (
+            <article className="comment-item" key={item.id || item._id}>
+              <span className="comment-avatar">C</span>
+              <p>{item.comment}</p>
+            </article>
+          ))}
+        </div>
       ) : (
-        <p>No comments yet.</p>
+        <p className="muted-message">No comments yet. Start the conversation.</p>
       )}
-    </div>
+    </section>
   );
 };
 

@@ -1,16 +1,63 @@
-# React + Vite
+# Mini-Twitter — React, Express & MongoDB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A social-posting app where posts and comments are persisted in MongoDB.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js 18.11 or newer
+- npm
+- A MongoDB Atlas cluster or local MongoDB server
 
-## React Compiler
+## Install dependencies
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+In this folder, run:
 
-## Expanding the ESLint configuration
+```bash
+npm install
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Configure MongoDB
+
+Create a `.env` file in this folder using `.env.example`:
+
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/mini_twitter?retryWrites=true&w=majority
+PORT=3000
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Do not commit the `.env` file. In MongoDB Atlas, make sure the database user has read/write access and Network Access allows your current IP address.
+
+## Run the app
+
+```bash
+npm run dev
+```
+
+This starts the API at http://localhost:3000 and the React app at http://localhost:5173. Vite proxies `/api` requests to Express.
+
+Check the database connection at http://localhost:3000/api/health.
+
+## Production
+
+```bash
+npm run build
+npm start
+```
+
+Express serves the production frontend from `dist/`.
+
+## API routes
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/health` | API and database status |
+| GET | `/api/posts` | Get all posts |
+| POST | `/api/posts` | Create a post (`{ "name": "...", "content": "..." }`) |
+| GET | `/api/posts/:id` | Get one post with its comments |
+| PUT | `/api/posts/:id` | Update a post |
+| DELETE | `/api/posts/:id` | Delete a post |
+| GET | `/api/posts/:id/comments` | Get a post's comments |
+| POST | `/api/posts/:id/comments` | Add a comment (`{ "comment": "..." }`) |
+
+Posts and their comments are stored in MongoDB documents with Mongoose timestamps.

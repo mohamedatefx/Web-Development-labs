@@ -3,37 +3,51 @@ import React, { useState } from 'react';
 const NewPostForm = ({ onCreatePost }) => {
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onCreatePost({ name, content });
-    setName('');
-    setContent('');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      await onCreatePost({ name, content });
+      setName('');
+      setContent('');
+    } catch {
+      // The parent displays the API error. Keep the form values for retry.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ margin: '20px 0' }}>
-      <h3>Create a New Post</h3>
-      <div style={{ marginBottom: '10px' }}>
-        <input
-          type="text"
-          placeholder="Title"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px' }}
-        />
+    <form className="composer-card" onSubmit={handleSubmit}>
+      <h2>Create a post</h2>
+      <label htmlFor="post-title">Title</label>
+      <input
+        id="post-title"
+        type="text"
+        placeholder="Give your post a title"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        maxLength={120}
+        required
+      />
+      <label htmlFor="post-content">What’s on your mind?</label>
+      <textarea
+        id="post-content"
+        placeholder="Write something…"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        maxLength={5000}
+        required
+        rows={4}
+      />
+      <div className="form-actions">
+        <span className="muted-message">Your post is saved to the database.</span>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Posting…' : 'Publish post'}
+        </button>
       </div>
-      <div style={{ marginBottom: '10px' }}>
-        <textarea
-          placeholder="What's on your mind?"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px', minHeight: '80px' }}
-        />
-      </div>
-      <button type="submit">Post</button>
     </form>
   );
 };
